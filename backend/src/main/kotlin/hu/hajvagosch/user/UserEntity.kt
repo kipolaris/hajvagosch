@@ -25,8 +25,8 @@ class UserEntity(
     @Column
     var nickname: String? = null,
 
-    @Column(nullable = false)
-    var email: String,
+    @Column
+    var email: String? = null,
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
