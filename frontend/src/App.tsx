@@ -1,32 +1,44 @@
-import { useState, useEffect } from 'react'
-import { getHello } from "./helloApi.ts";
-import './App.css'
+import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import MainLayout from './layouts/MainLayout'
+import HomePage from './pages/HomePage'
+import AdminPage from './pages/admin/AdminPage'
+import LoginPage from './pages/LoginPage'
+import AuthProvider from './context/AuthProvider'
+import ProtectedRoute from './components/ProtectedRoute'
 
 function App() {
-  const [message, setMessage] = useState<string>("Loading...")
-  const [error, setError] = useState<string | null>(null)
+    return (
+        <BrowserRouter>
+            <AuthProvider>
+                <Routes>
+                    <Route element={<MainLayout />}>
+                        <Route index element={<HomePage />} />
 
-  useEffect(() => {
-    getHello()
-        .then(data => {
-          setMessage(data.message)
-        })
-        .catch(e => {
-          setError(e instanceof Error ? e.message : 'Unknown error')
-        })
-  }, [])
+                        <Route
+                            path="login"
+                            element={<LoginPage />}
+                        />
 
-  return (
-    <div>
-      <h1>Hajvágósch</h1>
+                        <Route
+                            element={
+                                <ProtectedRoute requiredRole="ADMIN" />
+                            }
+                        >
+                            <Route
+                                path="admin"
+                                element={<AdminPage />}
+                            />
+                        </Route>
 
-      {error ? (
-          <p>Error: {error}</p>
-      ) : (
-          <p>{message}</p>
-      )}
-    </div>
-  )
+                        <Route
+                            path="*"
+                            element={<h1>Az oldal nem található.</h1>}
+                        />
+                    </Route>
+                </Routes>
+            </AuthProvider>
+        </BrowserRouter>
+    )
 }
 
 export default App

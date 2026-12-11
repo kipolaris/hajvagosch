@@ -9,6 +9,9 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity
 import org.springframework.security.web.SecurityFilterChain
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository
+import org.springframework.http.HttpStatus
+import org.springframework.security.web.authentication.HttpStatusEntryPoint
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher
 
 @Configuration
 @EnableWebSecurity
@@ -41,13 +44,30 @@ class SecurityConfig(
                 userInfo.oidcUserService(customOidcUserService)
             }
 
-            oauth.defaultSuccessUrl("/api/auth/me", true)
+            oauth.defaultSuccessUrl("http://localhost:5173/", true)
+        }
+
+        http.exceptionHandling { exceptions ->
+            exceptions.defaultAuthenticationEntryPointFor(
+                HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED),
+                PathPatternRequestMatcher.withDefaults()
+                    .matcher("/api/**")
+            )
         }
 
         http.csrf { csrf ->
             csrf.csrfTokenRepository(
                 CookieCsrfTokenRepository.withHttpOnlyFalse()
             )
+        }
+
+        http.logout { logout ->
+            logout.logoutUrl("/api/auth/logout")
+            logout.logoutSuccessHandler { _, response, _ ->
+                response.status = HttpStatus.NO_CONTENT.value()
+            }
+            logout.invalidateHttpSession(true)
+            logout.deleteCookies("JSESSIONID", "XSRF-TOKEN")
         }
 
         return http.build()
