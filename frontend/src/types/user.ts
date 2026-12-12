@@ -8,3 +8,9 @@ export interface User {
     role: UserRole
     profileComplete: boolean
 }
+
+export interface UpdateProfileRequest {
+    name: string
+    nickname: string | null
+    email: string
+}

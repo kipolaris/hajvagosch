@@ -41,6 +41,10 @@ function AuthProvider({ children }: AuthProviderProps) {
         setUser(null)
     }
 
+    function updateUser(updatedUser: User) {
+        setUser(updatedUser)
+    }
+
     return (
         <AuthContext.Provider
             value={{
@@ -49,7 +53,8 @@ function AuthProvider({ children }: AuthProviderProps) {
                 error,
                 login: authApi.login,
                 logout,
-                refreshUser
+                refreshUser,
+                updateUser
             }}
         >
             {children}

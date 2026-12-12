@@ -39,9 +39,9 @@ function MainLayout() {
                         <span>Betöltés...</span>
                     ) : user ? (
                         <>
-                            <span>
-                                {user.nickname ?? user.name ?? user.email}
-                            </span>
+                            <NavLink to="/profile" className="profile-link">
+                                {user.nickname ?? user.name ?? user.email ?? 'Profilom'}
+                            </NavLink>
 
                             <button onClick={handleLogout}>
                                 Kijelentkezés
@@ -56,6 +56,18 @@ function MainLayout() {
             </header>
 
             <main className="main-content">
+                {user && !user.profileComplete && (
+                    <div className="warning-message profile-warning">
+            <span>
+                Még nem töltötted ki a profilodat.
+            </span>
+
+                        <NavLink to="/profile">
+                            Profil kitöltése →
+                        </NavLink>
+                    </div>
+                )}
+
                 <Outlet />
             </main>
         </>

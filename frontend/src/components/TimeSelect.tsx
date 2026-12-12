@@ -5,6 +5,8 @@ interface TimeSelectProps {
     value: string
     onChange: (value: string) => void
     disabled?: boolean
+    min?: string
+    max?: string
 }
 
 const timeOptions = getQuarterHourOptions()
@@ -13,8 +15,14 @@ function TimeSelect({
                         id,
                         value,
                         onChange,
-                        disabled = false
+                        disabled = false,
+                        min = '00:00',
+                        max = '23:45'
                     }: TimeSelectProps) {
+    const filteredOptions = timeOptions.filter(
+        time => time >= min && time <= max
+    )
+
     return (
         <select
             id={id}
@@ -23,7 +31,7 @@ function TimeSelect({
             disabled={disabled}
             required
         >
-            {timeOptions.map(time => (
+            {filteredOptions.map(time => (
                 <option key={time} value={time}>
                     {time}
                 </option>

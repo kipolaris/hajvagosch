@@ -7,6 +7,7 @@ import AuthProvider from './context/AuthProvider'
 import ProtectedRoute from './components/ProtectedRoute'
 import ServicesPage from './pages/admin/ServicesPage'
 import OpeningsPage from './pages/admin/OpeningsPage'
+import ProfilePage from './pages/ProfilePage'
 
 function App() {
     return (
@@ -20,6 +21,13 @@ function App() {
                             path="login"
                             element={<LoginPage />}
                         />
+
+                        <Route element={<ProtectedRoute />}>
+                            <Route
+                                path="profile"
+                                element={<ProfilePage />}
+                            />
+                        </Route>
 
                         <Route
                             element={<ProtectedRoute requiredRole="ADMIN" />}

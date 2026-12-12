@@ -8,6 +8,7 @@ export interface AuthContextValue {
     login: () => void
     logout: () => Promise<void>
     refreshUser: () => Promise<void>
+    updateUser: (user: User) => void
 }
 
 export const AuthContext =

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { FormEvent } from 'react'
+import type { SubmitEvent } from 'react'
 import type {
     Opening,
     OpeningRequest
@@ -35,7 +35,7 @@ function OpeningForm({
     const [error, setError] = useState<string | null>(null)
 
     async function handleSubmit(
-        event: FormEvent<HTMLFormElement>
+        event: SubmitEvent<HTMLFormElement>
     ) {
         event.preventDefault()
         setError(null)
