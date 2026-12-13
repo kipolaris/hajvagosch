@@ -7,10 +7,12 @@ import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.server.ResponseStatusException
 import java.time.LocalDateTime
 import java.time.LocalTime
+import hu.hajvagosch.appointment.AppointmentRepository
 
 @Service
 class OpeningService(
-    private val openingRepository: OpeningRepository
+    private val openingRepository: OpeningRepository,
+    private val appointmentRepository: AppointmentRepository
 ) {
 
     @Transactional(readOnly = true)
@@ -59,7 +61,27 @@ class OpeningService(
         val opening = findOpening(id)
 
         requireDraft(opening)
+        requireNotStarted(opening)
         validateOpening(request)
+
+        val dateChanged = opening.date != request.date
+
+        val hoursChanged =
+            opening.startTime != request.startTime ||
+                    opening.endTime != request.endTime
+
+        if (dateChanged || hoursChanged) {
+            val appointments = appointmentRepository
+                .findAllByApplicationOpeningId(id)
+
+            val invalidAppointments = appointments.filter {
+                dateChanged ||
+                        it.startTime.isBefore(request.startTime) ||
+                        it.calculateEndTime().isAfter(request.endTime)
+            }
+
+            appointmentRepository.deleteAll(invalidAppointments)
+        }
 
         opening.name = request.name.trim()
         opening.date = request.date
@@ -77,6 +99,7 @@ class OpeningService(
         val opening = findOpening(id)
 
         requireDraft(opening)
+        requireNotStarted(opening)
 
         if (!opening.applicationDeadline.isAfter(
                 LocalDateTime.now()
@@ -95,10 +118,64 @@ class OpeningService(
 
     @PreAuthorize("hasRole('ADMIN')")
     @Transactional
+    fun unpublishOpening(id: Long): OpeningDto {
+        val opening = findOpening(id)
+
+        if (opening.status != OpeningStatus.PUBLISHED) {
+            throw ResponseStatusException(
+                HttpStatus.CONFLICT,
+                "Opening is not published"
+            )
+        }
+
+        requireNotStarted(opening)
+
+        opening.status = OpeningStatus.DRAFT
+        opening.schedulePublished = false
+
+        return OpeningDto.fromEntity(opening)
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @Transactional
     fun cancelOpening(id: Long): OpeningDto {
         val opening = findOpening(id)
 
+        if (opening.status == OpeningStatus.CANCELLED) {
+            throw ResponseStatusException(
+                HttpStatus.CONFLICT,
+                "Opening is already cancelled"
+            )
+        }
+
+        requireNotStarted(opening)
+
+        opening.previousStatus = opening.status
         opening.status = OpeningStatus.CANCELLED
+        opening.schedulePublished = false
+
+        return OpeningDto.fromEntity(opening)
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @Transactional
+    fun restoreOpening(id: Long): OpeningDto {
+        val opening = findOpening(id)
+
+        if (opening.status != OpeningStatus.CANCELLED) {
+            throw ResponseStatusException(
+                HttpStatus.CONFLICT,
+                "Opening is not cancelled"
+            )
+        }
+
+        requireNotStarted(opening)
+
+        val restoredStatus =
+            opening.previousStatus ?: OpeningStatus.DRAFT
+
+        opening.status = restoredStatus
+        opening.previousStatus = null
         opening.schedulePublished = false
 
         return OpeningDto.fromEntity(opening)
@@ -184,5 +261,19 @@ class OpeningService(
         return time.minute % 15 == 0 &&
                 time.second == 0 &&
                 time.nano == 0
+    }
+
+    private fun requireNotStarted(opening: OpeningEntity) {
+        val openingStart = LocalDateTime.of(
+            opening.date,
+            opening.startTime
+        )
+
+        if (!openingStart.isAfter(LocalDateTime.now())) {
+            throw ResponseStatusException(
+                HttpStatus.BAD_REQUEST,
+                "Opening has already started"
+            )
+        }
     }
 }

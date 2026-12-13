@@ -37,8 +37,30 @@ export function publishOpening(id: number): Promise<Opening> {
     })
 }
 
+export function unpublishOpening(
+    id: number
+): Promise<Opening> {
+    return apiRequest<Opening>(
+        `/openings/${id}/unpublish`,
+        {
+            method: 'PATCH'
+        }
+    )
+}
+
 export function cancelOpening(id: number): Promise<Opening> {
     return apiRequest<Opening>(`/openings/${id}/cancel`, {
         method: 'PATCH'
     })
+}
+
+export function restoreOpening(
+    id: number
+): Promise<Opening> {
+    return apiRequest<Opening>(
+        `/openings/${id}/restore`,
+        {
+            method: 'PATCH'
+        }
+    )
 }

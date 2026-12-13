@@ -11,6 +11,8 @@ function OpeningsPage() {
     const [openings, setOpenings] = useState<Opening[]>([])
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState<string | null>(null)
+    const [success, setSuccess] = useState<string | null>(null)
+
 
     const [formOpen, setFormOpen] = useState(false)
     const [editingOpening, setEditingOpening] =
@@ -64,6 +66,7 @@ function OpeningsPage() {
     async function handleSave(request: OpeningRequest) {
         setBusy(true)
         setError(null)
+        setSuccess(null)
 
         try {
             if (editingOpening) {
@@ -73,11 +76,13 @@ function OpeningsPage() {
                 )
 
                 replaceOpening(updated)
+                setSuccess('Sikeresen módosítottad a nyitást!')
             } else {
                 const created =
                     await openingApi.createOpening(request)
 
                 setOpenings(previous => [...previous, created])
+                setSuccess('Sikeresen létrehoztad a nyitást!')
             }
 
             closeForm()
@@ -88,21 +93,22 @@ function OpeningsPage() {
 
     async function handlePublish(opening: Opening) {
         if (!window.confirm(
-            'Biztosan publikálod ezt a nyitást? ' +
-            'Ezután a kliensek jelentkezhetnek rá, ' +
-            'és a nyitás adatai már nem szerkeszthetők.'
+            `Biztosan publikálod a(z) "${opening.name}" nyitást? ` +
+            'Ezután a kliensek jelentkezhetnek rá.'
         )) {
             return
         }
 
         setBusy(true)
         setError(null)
+        setSuccess(null)
 
         try {
             const updated =
                 await openingApi.publishOpening(opening.id)
 
             replaceOpening(updated)
+            setSuccess('Sikeresen publikáltad a nyitást!')
         } catch {
             setError('Nem sikerült publikálni a nyitást.')
         } finally {
@@ -110,24 +116,93 @@ function OpeningsPage() {
         }
     }
 
-    async function handleCancel(opening: Opening) {
+    async function handleUnpublish(opening: Opening) {
         if (!window.confirm(
-            'Biztosan lemondod ezt a nyitást? ' +
-            'A művelet nem vonható vissza.'
+            `Biztosan visszavonod a(z) "${opening.name}" publikálását? ` +
+            'A nyitás eltűnik a kliensek számára, ' +
+            'és ismét szerkeszthetővé válik. ' +
+            'A beosztás publikálása is visszavonásra kerül, ' +
+            'de a jelentkezések és időpontok megmaradnak.'
         )) {
             return
         }
 
         setBusy(true)
         setError(null)
+        setSuccess(null)
+
+        try {
+            const updated = await openingApi.unpublishOpening(
+                opening.id
+            )
+
+            replaceOpening(updated)
+
+            setSuccess(
+                'Sikeresen visszavontad a nyitás publikálását!'
+            )
+        } catch {
+            setError(
+                'Nem sikerült visszavonni a publikálást.'
+            )
+        } finally {
+            setBusy(false)
+        }
+    }
+
+    async function handleCancel(opening: Opening) {
+        if (!window.confirm(
+            `Biztosan lemondod a(z) "${opening.name}" nyitást? ` +
+            'A nyitás eltűnik a kliensek számára, ' +
+            'de a lemondás a nyitás kezdetéig visszavonható.'
+        )) {
+            return
+        }
+
+        setBusy(true)
+        setError(null)
+        setSuccess(null)
 
         try {
             const updated =
                 await openingApi.cancelOpening(opening.id)
 
             replaceOpening(updated)
+            setSuccess('Sikeresen lemondtad a nyitást!')
         } catch {
             setError('Nem sikerült lemondani a nyitást.')
+        } finally {
+            setBusy(false)
+        }
+    }
+
+    async function handleRestore(opening: Opening) {
+        if (!window.confirm(
+            `Biztosan visszavonod a(z) "${opening.name}" lemondását? ` +
+            'A korábbi jelentkezések és időpontok megmaradnak, ' +
+            'de a beosztást újra publikálni kell.'
+        )) {
+            return
+        }
+
+        setBusy(true)
+        setError(null)
+        setSuccess(null)
+
+        try {
+            const updated = await openingApi.restoreOpening(
+                opening.id
+            )
+
+            replaceOpening(updated)
+
+            setSuccess(
+                'Sikeresen visszavontad a nyitás lemondását!'
+            )
+        } catch {
+            setError(
+                'Nem sikerült visszavonni a nyitás lemondását.'
+            )
         } finally {
             setBusy(false)
         }
@@ -167,6 +242,12 @@ function OpeningsPage() {
                 </div>
             )}
 
+            {success && (
+                <p className="success-message" role="status">
+                    {success}
+                </p>
+            )}
+
             {formOpen && (
                 <OpeningForm
                     key={editingOpening?.id ?? 'new'}
@@ -188,7 +269,9 @@ function OpeningsPage() {
                             opening={opening}
                             onEdit={openEditForm}
                             onPublish={handlePublish}
+                            onUnpublish={handleUnpublish}
                             onCancel={handleCancel}
+                            onRestore={() => void handleRestore(opening)}
                             busy={busy || formOpen}
                         />
                     ))}

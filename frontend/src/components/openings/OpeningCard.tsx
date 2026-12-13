@@ -13,7 +13,9 @@ interface OpeningCardProps {
     opening: Opening
     onEdit: (opening: Opening) => void
     onPublish: (opening: Opening) => void
+    onUnpublish: (opening: Opening) => void
     onCancel: (opening: Opening) => void
+    onRestore: () => void
     busy: boolean
 }
 
@@ -27,7 +29,9 @@ function OpeningCard({
                          opening,
                          onEdit,
                          onPublish,
+                         onUnpublish,
                          onCancel,
+                         onRestore,
                          busy
                      }: OpeningCardProps) {
     const isDraft = opening.status === 'DRAFT'
@@ -35,6 +39,11 @@ function OpeningCard({
 
     const deadlinePassed =
         new Date(opening.applicationDeadline) <= new Date()
+
+    const hasStarted =
+        new Date() >= new Date(
+            `${opening.date}T${opening.startTime}`
+        )
 
     return (
         <article className="opening-card">
@@ -103,6 +112,15 @@ function OpeningCard({
                     </>
                 )}
 
+                {opening.status === 'PUBLISHED' && !hasStarted && (
+                    <button
+                        onClick={() => onUnpublish(opening)}
+                        disabled={busy}
+                    >
+                        Publikálás visszavonása
+                    </button>
+                )}
+
                 {!isCancelled && (
                     <button
                         className="danger-button"
@@ -110,6 +128,16 @@ function OpeningCard({
                         disabled={busy}
                     >
                         Lemondás
+                    </button>
+                )}
+
+                {isCancelled && !hasStarted && (
+                    <button
+                        className="primary-button"
+                        onClick={onRestore}
+                        disabled={busy}
+                    >
+                        Lemondás visszavonása
                     </button>
                 )}
 

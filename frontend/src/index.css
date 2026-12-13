@@ -727,3 +727,10 @@ button:disabled {
   font-weight: 700;
   margin: 12px 0;
 }
+
+.availability-warning {
+  display: block;
+  margin-top: 4px;
+  color: #92400e;
+  font-weight: 500;
+}

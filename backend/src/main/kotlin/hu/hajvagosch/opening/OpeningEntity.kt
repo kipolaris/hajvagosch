@@ -32,6 +32,10 @@ class OpeningEntity(
     @Column(nullable = false)
     var status: OpeningStatus = OpeningStatus.DRAFT,
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "previous_status")
+    var previousStatus: OpeningStatus? = null,
+
     @Column(nullable = false)
     var schedulePublished: Boolean = false
 )

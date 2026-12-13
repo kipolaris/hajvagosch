@@ -113,6 +113,16 @@ function OpeningForm({
                     : 'Új nyitás'}
             </h2>
 
+            {opening && (
+                <p className="warning-message">
+                    A nyitás dátumának módosításakor minden
+                    kiosztott időpont törlődik. A kezdési vagy
+                    befejezési idő módosításakor csak az
+                    érvénytelenné vált időpontok törlődnek.
+                    A kliensjelentkezések megmaradnak.
+                </p>
+            )}
+
             <div className="form-field">
                 <label htmlFor="opening-name">
                     Nyitás neve *

@@ -5,6 +5,7 @@ import type {
     Appointment,
     AppointmentRequest
 } from '../../types/appointment'
+import type { Opening } from '../../types/opening'
 import {
     formatTime,
     timeToMinutes,
@@ -15,6 +16,7 @@ import {
 interface AppointmentFormProps {
     application: Application
     appointment?: Appointment
+    opening: Opening
     onSubmit: (request: AppointmentRequest) => Promise<void>
     onCancel: () => void
 }
@@ -22,6 +24,7 @@ interface AppointmentFormProps {
 function AppointmentForm({
                              application,
                              appointment,
+                             opening,
                              onSubmit,
                              onCancel
                          }: AppointmentFormProps) {
@@ -49,20 +52,23 @@ function AppointmentForm({
         durationMinutes > 0 &&
         durationMinutes <= 1440
 
-    const availableFrom = timeToMinutes(
-        application.availableFrom
+    const availableStart = Math.max(
+        timeToMinutes(application.availableFrom),
+        timeToMinutes(opening.startTime)
     )
 
-    const availableUntil = timeToMinutes(
-        application.availableUntil
+    const availableEnd = Math.min(
+        timeToMinutes(application.availableUntil),
+        timeToMinutes(opening.endTime)
     )
 
     const validStartTimes = validDuration
         ? getQuarterHourOptions().filter(time => {
             const start = timeToMinutes(time)
+            const end = start + Number(duration)
 
-            return start >= availableFrom &&
-                start + durationMinutes <= availableUntil
+            return start >= availableStart &&
+                end <= availableEnd
         })
         : []
 
@@ -136,6 +142,19 @@ function AppointmentForm({
                 {' – '}
                 {formatTime(application.availableUntil)}
             </p>
+
+            {(
+                timeToMinutes(application.availableFrom) <
+                timeToMinutes(opening.startTime) ||
+                timeToMinutes(application.availableUntil) >
+                timeToMinutes(opening.endTime)
+            ) && (
+                <p className="warning-message">
+                    A kliens eredetileg megadott ráérése nem
+                    teljesen illeszkedik a nyitás jelenlegi
+                    időpontjához. Szükség esetén egyeztess vele!
+                </p>
+            )}
 
             <div className="form-field">
                 <label htmlFor="appointment-duration">

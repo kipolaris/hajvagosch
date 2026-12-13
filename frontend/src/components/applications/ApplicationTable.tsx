@@ -1,10 +1,12 @@
 import type { Application } from '../../types/application'
 import type { Appointment } from '../../types/appointment'
-import { formatTime } from '../../utils/dateTime'
+import { formatTime, timeToMinutes } from '../../utils/dateTime'
+import type { Opening } from '../../types/opening'
 
 interface ApplicationTableProps {
     applications: Application[]
     appointments: Appointment[]
+    opening: Opening
     onAssign: (application: Application) => void
     onDelete: (application: Application) => void
     busy: boolean
@@ -14,6 +16,7 @@ interface ApplicationTableProps {
 function ApplicationTable({
                               applications,
                               appointments,
+                              opening,
                               onAssign,
                               onDelete,
                               busy,
@@ -77,6 +80,16 @@ function ApplicationTable({
                                 {' – '}
                                 {formatTime(
                                     application.availableUntil
+                                )}
+                                {(
+                                    timeToMinutes(application.availableFrom) <
+                                    timeToMinutes(opening.startTime) ||
+                                    timeToMinutes(application.availableUntil) >
+                                    timeToMinutes(opening.endTime)
+                                ) && (
+                                    <small className="availability-warning">
+                                        ⚠ Ráérés ellenőrzendő
+                                    </small>
                                 )}
                             </td>
 

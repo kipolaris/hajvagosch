@@ -43,10 +43,24 @@ class OpeningController(
         return openingService.publishOpening(id)
     }
 
+    @PatchMapping("/{id}/unpublish")
+    fun unpublishOpening(
+        @PathVariable id: Long
+    ): OpeningDto {
+        return openingService.unpublishOpening(id)
+    }
+
     @PatchMapping("/{id}/cancel")
     fun cancelOpening(
         @PathVariable id: Long
     ): OpeningDto {
         return openingService.cancelOpening(id)
+    }
+
+    @PatchMapping("/{id}/restore")
+    fun restoreOpening(
+        @PathVariable id: Long
+    ): OpeningDto {
+        return openingService.restoreOpening(id)
     }
 }

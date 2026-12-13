@@ -399,6 +399,7 @@ function SchedulePage() {
                     appointment={findAppointment(
                         editingApplication.id
                     )}
+                    opening={opening}
                     onSubmit={handleSave}
                     onCancel={() =>
                         setEditingApplication(null)
@@ -429,6 +430,7 @@ function SchedulePage() {
             <ApplicationTable
                 applications={activeApplications}
                 appointments={appointments}
+                opening={opening}
                 onAssign={openAppointmentForm}
                 onDelete={handleDelete}
                 busy={busy || !!editingApplication}
