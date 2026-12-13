@@ -17,6 +17,8 @@ function OpeningForm({
                          onSubmit,
                          onCancel
                      }: OpeningFormProps) {
+    const [name, setName] = useState(opening?.name ?? '')
+
     const [date, setDate] = useState(opening?.date ?? '')
 
     const [startTime, setStartTime] = useState(
@@ -43,6 +45,11 @@ function OpeningForm({
         const openingStart = new Date(`${date}T${startTime}`)
         const applicationDeadline = new Date(deadline)
         const now = new Date()
+
+        if (!name.trim()) {
+            setError('Add meg a nyitás nevét!')
+            return
+        }
 
         if (
             Number.isNaN(openingStart.getTime()) ||
@@ -82,6 +89,7 @@ function OpeningForm({
 
         try {
             await onSubmit({
+                name: name.trim(),
                 date,
                 startTime,
                 endTime,
@@ -104,6 +112,23 @@ function OpeningForm({
                     ? 'Nyitás szerkesztése'
                     : 'Új nyitás'}
             </h2>
+
+            <div className="form-field">
+                <label htmlFor="opening-name">
+                    Nyitás neve *
+                </label>
+
+                <input
+                    id="opening-name"
+                    type="text"
+                    value={name}
+                    onChange={event => setName(event.target.value)}
+                    placeholder="Pl. Cicás nyitás"
+                    maxLength={255}
+                    required
+                    disabled={saving}
+                />
+            </div>
 
             <div className="form-field">
                 <label htmlFor="opening-date">

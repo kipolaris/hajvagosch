@@ -38,6 +38,7 @@ class OpeningService(
         validateOpening(request)
 
         val opening = OpeningEntity(
+            name = request.name.trim(),
             date = request.date,
             startTime = request.startTime,
             endTime = request.endTime,
@@ -60,6 +61,7 @@ class OpeningService(
         requireDraft(opening)
         validateOpening(request)
 
+        opening.name = request.name.trim()
         opening.date = request.date
         opening.startTime = request.startTime
         opening.endTime = request.endTime
@@ -122,6 +124,13 @@ class OpeningService(
     }
 
     private fun validateOpening(request: OpeningRequest) {
+        if (request.name.isBlank() || request.name.length > 255) {
+            throw ResponseStatusException(
+                HttpStatus.BAD_REQUEST,
+                "Invalid opening name"
+            )
+        }
+
         val openingStart = LocalDateTime.of(
             request.date,
             request.startTime

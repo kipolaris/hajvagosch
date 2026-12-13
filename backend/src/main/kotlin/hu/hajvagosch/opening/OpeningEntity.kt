@@ -13,6 +13,9 @@ class OpeningEntity(
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null,
 
+    @Column(nullable = false, length = 255)
+    var name: String,
+
     @Column(nullable = false)
     var date: LocalDate,
 

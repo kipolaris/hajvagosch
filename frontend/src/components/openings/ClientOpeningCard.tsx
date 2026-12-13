@@ -50,7 +50,10 @@ function ClientOpeningCard({
     return (
         <article className="opening-card">
             <div className="opening-card-heading">
-                <h2>{formatDate(opening.date)}</h2>
+                <div>
+                    <h2>{opening.name}</h2>
+                    <p>{formatDate(opening.date)}</p>
+                </div>
 
                 {hasApplication ? (
                     <span className="status-active">

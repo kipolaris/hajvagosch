@@ -1,0 +1,5 @@
+ALTER TABLE openings
+    ADD COLUMN name VARCHAR(255) NOT NULL DEFAULT 'Nyitás';
+
+ALTER TABLE openings
+    ALTER COLUMN name DROP DEFAULT;

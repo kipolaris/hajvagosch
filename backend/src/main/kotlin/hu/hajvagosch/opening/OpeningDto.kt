@@ -6,6 +6,7 @@ import java.time.LocalTime
 
 data class OpeningDto(
     val id: Long,
+    val name: String,
     val date: LocalDate,
     val startTime: LocalTime,
     val endTime: LocalTime,
@@ -17,6 +18,7 @@ data class OpeningDto(
         fun fromEntity(opening: OpeningEntity): OpeningDto {
             return OpeningDto(
                 id = requireNotNull(opening.id),
+                name = opening.name,
                 date = opening.date,
                 startTime = opening.startTime,
                 endTime = opening.endTime,

@@ -4,6 +4,7 @@ export type OpeningStatus =
     | 'CANCELLED'
 
 export interface OpeningRequest {
+    name: string
     date: string
     startTime: string
     endTime: string

@@ -269,8 +269,8 @@ function SchedulePage() {
             <div className="page-heading">
                 <div>
                     <h1>Beosztáskészítés</h1>
-
-                    <h2>{formatDate(opening.date)}</h2>
+                    <h2>{opening.name}</h2>
+                    <p>{formatDate(opening.date)}</p>
 
                     <p>
                         {formatTime(opening.startTime)}

@@ -268,9 +268,8 @@ function HomePage() {
 
             {formState && (
                 <section>
-                    <h2>
-                        {formatDate(formState.opening.date)}
-                    </h2>
+                    <h2>{formState.opening.name}</h2>
+                    <p>{formatDate(formState.opening.date)}</p>
 
                     <ApplicationForm
                         key={formState.opening.id}
