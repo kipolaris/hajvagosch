@@ -7,6 +7,7 @@ import {
     formatTime,
     formatDateTime
 } from '../../utils/dateTime'
+import { Link } from 'react-router-dom'
 
 interface OpeningCardProps {
     opening: Opening
@@ -107,6 +108,15 @@ function OpeningCard({
                     >
                         Lemondás
                     </button>
+                )}
+
+                {opening.status === 'PUBLISHED' && (
+                    <Link
+                        to={`/admin/openings/${opening.id}/schedule`}
+                        className="button-link"
+                    >
+                        Beosztás kezelése
+                    </Link>
                 )}
             </div>
         </article>

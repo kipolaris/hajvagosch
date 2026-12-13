@@ -515,3 +515,215 @@ button:disabled {
 .application-summary p:last-child {
   margin-bottom: 0;
 }
+
+/* Schedule */
+
+.schedule-stats {
+  display: grid;
+  grid-template-columns:
+        repeat(auto-fit, minmax(150px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px;
+  background-color: white;
+  border: 1px solid #dddddd;
+  border-radius: 12px;
+}
+
+.stat-card span {
+  font-size: 14px;
+  color: #666666;
+}
+
+.stat-card strong {
+  font-size: 32px;
+}
+
+.appointment-form {
+  max-width: 550px;
+  padding: 24px;
+  margin-bottom: 24px;
+  background-color: white;
+  border: 1px solid #dddddd;
+  border-radius: 12px;
+}
+
+.appointment-form h2 {
+  margin-top: 0;
+}
+
+/* Schedule publication */
+
+.schedule-publication {
+  padding: 24px;
+  margin-bottom: 24px;
+  background-color: white;
+  border: 1px solid #dddddd;
+  border-radius: 12px;
+}
+
+.schedule-publication h2 {
+  margin-top: 0;
+}
+
+.publication-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* Schedule timeline */
+
+.schedule-timeline-section {
+  padding: 24px;
+  margin-bottom: 24px;
+  background-color: white;
+  border: 1px solid #dddddd;
+  border-radius: 12px;
+}
+
+.schedule-timeline-section h2 {
+  margin-top: 0;
+}
+
+.timeline-scroll {
+  overflow-x: auto;
+  padding-bottom: 12px;
+}
+
+.timeline-content {
+  box-sizing: content-box;
+  padding: 12px 24px;
+}
+
+.timeline-axis {
+  position: relative;
+  height: 32px;
+}
+
+.timeline-tick-label {
+  position: absolute;
+  transform: translateX(-50%);
+  font-size: 12px;
+  color: #666666;
+  white-space: nowrap;
+}
+
+.timeline-body {
+  position: relative;
+  background-color: #fafafa;
+  border: 1px solid #dddddd;
+}
+
+.timeline-grid-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background-color: #dddddd;
+  pointer-events: none;
+}
+
+.timeline-lane {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-bottom: 1px solid #dddddd;
+  pointer-events: none;
+}
+
+.timeline-appointment {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px;
+  overflow: hidden;
+  border: 1px solid #00000015;
+  border-radius: 6px;
+  color: #222222;
+  text-align: left;
+  box-sizing: border-box;
+}
+
+.timeline-appointment strong,
+.timeline-appointment span {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.timeline-appointment strong {
+  font-size: 14px;
+}
+
+.timeline-appointment span {
+  font-size: 12px;
+}
+
+.timeline-appointment:not(:disabled):hover {
+  filter: brightness(0.95);
+  border-color: #888888;
+}
+
+.timeline-appointment:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+/* Client appointment summary */
+
+.appointment-summary {
+  padding: 16px;
+  margin: 16px 0;
+  border: 1px solid;
+  border-radius: 8px;
+}
+
+.appointment-summary h3 {
+  margin-top: 0;
+  margin-bottom: 12px;
+}
+
+.appointment-summary p {
+  margin: 8px 0;
+}
+
+.appointment-summary p:last-child {
+  margin-bottom: 0;
+}
+
+.appointment-summary.pending {
+  background-color: #f5f5f5;
+  border-color: #dddddd;
+  color: #555555;
+}
+
+.appointment-summary.assigned {
+  background-color: #f0fdf4;
+  border-color: #86efac;
+  color: #166534;
+}
+
+.appointment-summary.unassigned {
+  background-color: #fffbeb;
+  border-color: #fde68a;
+  color: #92400e;
+}
+
+.appointment-time {
+  font-size: 28px;
+  font-weight: 700;
+  margin: 12px 0;
+}

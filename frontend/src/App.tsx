@@ -8,6 +8,7 @@ import ProtectedRoute from './components/ProtectedRoute'
 import ServicesPage from './pages/admin/ServicesPage'
 import OpeningsPage from './pages/admin/OpeningsPage'
 import ProfilePage from './pages/ProfilePage'
+import SchedulePage from './pages/admin/SchedulePage'
 
 function App() {
     return (
@@ -45,6 +46,11 @@ function App() {
                             <Route
                                 path="admin/openings"
                                 element={<OpeningsPage />}
+                            />
+
+                            <Route
+                                path="admin/openings/:openingId/schedule"
+                                element={<SchedulePage />}
                             />
                         </Route>
 

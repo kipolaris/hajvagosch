@@ -15,6 +15,8 @@ import ClientOpeningCard from
 import ApplicationForm from
         '../components/applications/ApplicationForm'
 import { formatDate } from '../utils/dateTime'
+import * as appointmentApi from '../api/appointmentApi'
+import type { Appointment } from '../types/appointment'
 
 interface ApplicationFormState {
     opening: Opening
@@ -28,6 +30,8 @@ function HomePage() {
     const [applications, setApplications] =
         useState<Application[]>([])
     const [services, setServices] = useState<Service[]>([])
+    const [appointments, setAppointments] =
+        useState<Appointment[]>([])
 
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState<string | null>(null)
@@ -51,16 +55,19 @@ function HomePage() {
             const [
                 openingResult,
                 applicationResult,
-                serviceResult
+                serviceResult,
+                appointmentResult
             ] = await Promise.all([
                 openingApi.getPublishedOpenings(),
                 applicationApi.getMyApplications(),
-                serviceApi.getActiveServices()
+                serviceApi.getActiveServices(),
+                appointmentApi.getMyAppointments()
             ])
 
             setOpenings(openingResult)
             setApplications(applicationResult)
             setServices(serviceResult)
+            setAppointments(appointmentResult)
         } catch {
             setError('Nem sikerült betölteni a nyitásokat.')
         } finally {
@@ -79,6 +86,13 @@ function HomePage() {
             application =>
                 application.openingId === openingId &&
                 application.status === 'ACTIVE'
+        )
+    }
+
+    function findAppointment(applicationId: number) {
+        return appointments.find(
+            appointment =>
+                appointment.applicationId === applicationId
         )
     }
 
@@ -157,6 +171,13 @@ function HomePage() {
 
             replaceApplication(updated)
 
+            setAppointments(previous =>
+                previous.filter(
+                    appointment =>
+                        appointment.applicationId !== application.id
+                )
+            )
+
             setSuccess('Visszavontad a jelentkezésedet.')
         } catch {
             setError(
@@ -215,7 +236,16 @@ function HomePage() {
                 Itt találod a Hajvágósch közelgő nyitásait.
             </p>
 
-            <h2>Közelgő nyitások</h2>
+            <div className="page-heading">
+                <h2>Közelgő nyitások</h2>
+
+                <button
+                    onClick={() => void loadData()}
+                    disabled={loading || busy || !!formState}
+                >
+                    Frissítés
+                </button>
+            </div>
 
             {error && (
                 <div className="error-message" role="alert">
@@ -265,11 +295,16 @@ function HomePage() {
                         const application =
                             findApplication(opening.id)
 
+                        const appointment = application
+                            ? findAppointment(application.id)
+                            : undefined
+
                         return (
                             <ClientOpeningCard
                                 key={opening.id}
                                 opening={opening}
                                 application={application}
+                                appointment={appointment}
                                 profileComplete={
                                     user.profileComplete
                                 }

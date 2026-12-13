@@ -6,10 +6,13 @@ import {
     formatTime,
     formatDateTime
 } from '../../utils/dateTime'
+import type { Appointment } from '../../types/appointment'
+import AppointmentSummary from '../appointments/AppointmentSummary'
 
 interface ClientOpeningCardProps {
     opening: Opening
     application?: Application
+    appointment?: Appointment
     profileComplete: boolean
     onApply: () => void
     onEdit: () => void
@@ -20,6 +23,7 @@ interface ClientOpeningCardProps {
 function ClientOpeningCard({
                                opening,
                                application,
+                               appointment,
                                profileComplete,
                                onApply,
                                onEdit,
@@ -107,6 +111,13 @@ function ClientOpeningCard({
                             : 'A beosztás még nincs publikálva.'}
                     </p>
                 </div>
+            )}
+
+            {hasApplication && (
+                <AppointmentSummary
+                    schedulePublished={opening.schedulePublished}
+                    appointment={appointment}
+                />
             )}
 
             <div className="opening-actions">
