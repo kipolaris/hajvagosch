@@ -262,14 +262,14 @@ function SchedulePage() {
 
     return (
         <div>
-            <Link to="/admin/openings">
+            <Link to="/admin/openings" className="section-title">
                 ← Vissza a nyitásokhoz
             </Link>
 
             <div className="page-heading">
                 <div>
-                    <h1>Beosztáskészítés</h1>
-                    <h2>{opening.name}</h2>
+                    <h1 className="section-title">Beosztáskészítés</h1>
+                    <h2 className="section-title">{opening.name}</h2>
                     <p>{formatDate(opening.date)}</p>
 
                     <p>

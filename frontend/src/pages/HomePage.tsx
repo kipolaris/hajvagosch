@@ -228,16 +228,8 @@ function HomePage() {
 
     return (
         <div>
-            <h1>
-                Szia, {user.nickname ?? user.name ?? 'kliens'}!
-            </h1>
-
-            <p>
-                Itt találod a Hajvágósch közelgő nyitásait.
-            </p>
-
             <div className="page-heading">
-                <h2>Közelgő nyitások</h2>
+                <h1 className="section-title">Közelgő nyitások</h1>
 
                 <button
                     onClick={() => void loadData()}

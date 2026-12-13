@@ -218,7 +218,7 @@ function OpeningsPage() {
     return (
         <div>
             <div className="page-heading">
-                <h1>Nyitások kezelése</h1>
+                <h1 className="section-title">Nyitások kezelése</h1>
 
                 <button
                     className="primary-button"

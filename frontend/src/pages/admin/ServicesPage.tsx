@@ -112,7 +112,7 @@ function ServicesPage() {
     return (
         <div>
             <div className="page-heading">
-                <h1>Szolgáltatások kezelése</h1>
+                <h1 className="section-title">Szolgáltatások kezelése</h1>
 
                 <button
                     className="primary-button"

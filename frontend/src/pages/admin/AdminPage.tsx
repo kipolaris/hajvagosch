@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 function AdminPage() {
     return (
         <div>
-            <h1>Adminisztráció</h1>
+            <h1 className="section-title">Adminisztráció</h1>
 
             <p>
                 Itt kezelheted a Hajvágósch működését.

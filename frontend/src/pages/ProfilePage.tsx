@@ -54,7 +54,7 @@ function ProfilePage() {
 
     return (
         <div>
-            <h1>Profilom</h1>
+            <h1 className="section-title">Profilom</h1>
 
             {!user?.profileComplete && (
                 <p className="warning-message">

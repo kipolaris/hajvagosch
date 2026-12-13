@@ -1,56 +1,132 @@
-import { NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
-import { hasRole } from '../utils/roles'
 
 function MainLayout() {
-    const { user, loading, logout } = useAuth()
-    const navigate = useNavigate()
+    const { user, logout } = useAuth()
 
-    async function handleLogout() {
-        try {
-            await logout()
-            navigate('/')
-        } catch {
-            alert('Nem sikerült kijelentkezni.')
+    const [menuOpen, setMenuOpen] = useState(false)
+    const menuRef = useRef<HTMLDivElement>(null)
+    const location = useLocation()
+
+    useEffect(() => {
+        setMenuOpen(false)
+    }, [location.pathname])
+
+    useEffect(() => {
+        function handleOutsideClick(event: MouseEvent) {
+            if (
+                menuRef.current &&
+                !menuRef.current.contains(event.target as Node)
+            ) {
+                setMenuOpen(false)
+            }
         }
-    }
+
+        function handleKeyDown(event: KeyboardEvent) {
+            if (event.key === 'Escape') {
+                setMenuOpen(false)
+            }
+        }
+
+        document.addEventListener('mousedown', handleOutsideClick)
+        document.addEventListener('keydown', handleKeyDown)
+
+        return () => {
+            document.removeEventListener(
+                'mousedown',
+                handleOutsideClick
+            )
+
+            document.removeEventListener(
+                'keydown',
+                handleKeyDown
+            )
+        }
+    }, [])
 
     return (
-        <>
-            <header className="header">
-                <NavLink to="/" className="logo">
-                    Hajvágósch
-                </NavLink>
+        <div className="app-layout">
+            <header className="site-header">
 
-                <nav>
-                    <NavLink to="/" end>
-                        Főoldal
-                    </NavLink>
+                <div className="header-menu" ref={menuRef}>
+                    <button
+                        type="button"
+                        className="menu-toggle"
+                        onClick={() => setMenuOpen(open => !open)}
+                        aria-expanded={menuOpen}
+                        aria-controls="header-navigation"
+                    >
+                        <span className="hamburger-icon" aria-hidden="true">
+                            <span />
+                            <span />
+                            <span />
+                        </span>
 
-                    {user && hasRole(user.role, 'ADMIN') && (
-                        <NavLink to="/admin">
-                            Adminisztráció
-                        </NavLink>
-                    )}
-                </nav>
+                        <span>Menü</span>
+                    </button>
 
-                <div className="auth-section">
-                    {loading ? (
-                        <span>Betöltés...</span>
-                    ) : user ? (
-                        <>
-                            <NavLink to="/profile" className="profile-link">
-                                {user.nickname ?? user.name ?? user.email ?? 'Profilom'}
+                    {menuOpen && (
+                        <nav
+                            id="header-navigation"
+                            className="dropdown-menu"
+                            aria-label="Fő navigáció"
+                        >
+                            <NavLink
+                                to="/"
+                                end
+                                onClick={() => setMenuOpen(false)}
+                            >
+                                Főoldal
                             </NavLink>
 
-                            <button onClick={handleLogout}>
-                                Kijelentkezés
-                            </button>
-                        </>
+                            {user && (
+                                <NavLink
+                                    to="/profile"
+                                    onClick={() => setMenuOpen(false)}
+                                >
+                                    Profilom
+                                </NavLink>
+                            )}
+
+                            {user?.role === 'ADMIN' && (
+                                <NavLink
+                                    to="/admin"
+                                    onClick={() => setMenuOpen(false)}
+                                >
+                                    Admin felület
+                                </NavLink>
+                            )}
+
+                            {!user && (
+                                <NavLink
+                                    to="/login"
+                                    onClick={() => setMenuOpen(false)}
+                                >
+                                    Bejelentkezés
+                                </NavLink>
+                            )}
+                        </nav>
+                    )}
+                </div>
+
+                <Link to="/" className="site-title">
+                    Hajvágósch
+                </Link>
+
+                <div className="header-auth">
+                    {user ? (
+                        <button
+                            type="button"
+                            className="logout-button"
+                            onClick={() => void logout()}
+                        >
+                            Kijelentkezés
+                        </button>
                     ) : (
-                        <NavLink to="/login">
+                        <Link to="/login" className="button-link">
                             Bejelentkezés
-                        </NavLink>
+                        </Link>
                     )}
                 </div>
             </header>
@@ -58,19 +134,16 @@ function MainLayout() {
             <main className="main-content">
                 {user && !user.profileComplete && (
                     <div className="warning-message profile-warning">
-            <span>
-                Még nem töltötted ki a profilodat.
-            </span>
-
-                        <NavLink to="/profile">
-                            Profil kitöltése →
-                        </NavLink>
+                        A profilod még nincs kitöltve.{' '}
+                        <Link to="/profile">
+                            Profil kitöltése
+                        </Link>
                     </div>
                 )}
 
                 <Outlet />
             </main>
-        </>
+        </div>
     )
 }
 
